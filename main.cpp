@@ -1,54 +1,54 @@
 #include "DynamicArray.h"
-#include <iostream>
-#include <new>
-#include <stdexcept>
+#include <string>
+using namespace std;
 
 int main() {
-    DynamicArray a(3);
-    a.set(0, 10);
-    a.set(1, 20);
-    a.set(2, 30);
-    std::cout << "Исходный массив: ";
-    a.print();
-    std::cout << "Элемент с индексом 1: " << a.get(1) << '\n';
-
-    DynamicArray copy(a);
-    copy.set(0, -100);
-    copy.append(100);
-    std::cout << "Копия после изменений: ";
-    copy.print();
-    std::cout << "Исходный массив после изменений копии: ";
-    a.print();
-
-    DynamicArray b(2);
-    b.set(0, 1);
-    b.set(1, 2);
-    a.add(b);
-    std::cout << "После прибавления {1, 2}: ";
-    a.print();
-    a.subtract(b);
-    std::cout << "После вычитания {1, 2}: ";
-    a.print();
-
     try {
-        a.get(3);
-    } catch (const std::out_of_range& error) {
-        std::cout << "out_of_range: " << error.what() << '\n';
-    }
+        DynamicArray<int> firstArray(2);
+        DynamicArray<int> secondArray(2);
+        firstArray.setElement(0, 1);
+        firstArray.setElement(1, 2);
+        secondArray.setElement(0, 4);
+        secondArray.setElement(1, 6);
 
-    try {
-        a.append(101);
-    } catch (const std::invalid_argument& error) {
-        std::cout << "invalid_argument: " << error.what() << '\n';
-    }
+        std::cout << "Массив firstArray: " << firstArray << '\n';
+        std::cout << "Массив secondArray: " << secondArray << '\n';
+        double distance = firstArray.distanceTo(secondArray); 
+        std::cout << "Расстояние: " << distance << '\n';
 
-    std::cout << "Имитация ошибки выделения памяти:\n";
-    try {
-        throw std::bad_alloc();
+        DynamicArray<double> fractions(1);
+        fractions.setElement(0, 150.5);
+        std::cout << "Для double ограничение не действует: " << fractions << '\n'; 
+        
+        DynamicArray<string> words(1);
+        words.setElement(0, "Текст 1");
+        words.addElement("Текст 2");
+        std::cout << "Строки: " << words << '\n';
+
+        try {
+            firstArray.setElement(0, 150);
+        } catch (const std::invalid_argument& error) {
+            std::cout << "invalid_argument: " << error.what() << '\n';
+        }
+
+        DynamicArray<int> copy(firstArray);
+        copy.addElement(77);
+        std::cout << "Копия: " << copy << ", исходный массив: " << firstArray << '\n';
+        try {
+            firstArray.distanceTo(copy);
+        } catch (const std::invalid_argument& error) {
+            std::cout << "invalid_argument: " << error.what() << '\n';
+        }
+
+        DynamicArray<std::string> otherWords(words);
+        try {
+            words.distanceTo(otherWords);
+        } catch (const std::bad_typeid&) {
+            std::cout << "bad_typeid: расстояние можно вычислить только для чисел.\n";
+        }
     } catch (const std::bad_alloc& error) {
-        std::cout << "bad_alloc: " << error.what() << '\n';
+        std::cerr << "Не удалось выделить память: " << error.what() << '\n';
+        return 1;
     }
-
-    std::cout << "Массив после проверок: ";
-    a.print();
+    return 0;
 }
