@@ -1,51 +1,60 @@
 #include "DynamicArray.h"
-#include <string>
-using namespace std;
 
 int main() {
     try {
-        DynamicArray<int> firstArray(2);
-        DynamicArray<int> secondArray(2);
-        firstArray.setElement(0, 1);
-        firstArray.setElement(1, 2);
-        secondArray.setElement(0, 4);
-        secondArray.setElement(1, 6);
+        DynamicArray<int> a(3);
+        a[0] = 10;
+        a[1] = 20;
+        a[2] = 30;
+        std::cout << "Массив a: " << a << '\n';
+        std::cout << "Элемент a[1]: " << a[1] << '\n';
 
-        std::cout << "Массив firstArray: " << firstArray << '\n';
-        std::cout << "Массив secondArray: " << secondArray << '\n';
-        double distance = firstArray.distanceTo(secondArray); 
-        std::cout << "Расстояние: " << distance << '\n';
+        DynamicArray<int> b(2);
+        b[0] = 1;
+        b[1] = 2;
 
-        DynamicArray<double> fractions(1);
-        fractions.setElement(0, 150.5);
-        std::cout << "Для double ограничение не действует: " << fractions << '\n'; 
-        
-        DynamicArray<string> words(1);
-        words.setElement(0, "Текст 1");
-        words.addElement("Текст 2");
-        std::cout << "Строки: " << words << '\n';
+        DynamicArray<int> copy(a);
+        std::cout << std::boolalpha;
+        std::cout << "a == copy: " << (a == copy) << '\n';
+        std::cout << "a != b: " << (a != b) << '\n';
+
+        a += b;
+        std::cout << "a += b: " << a << '\n';
+        a -= b;
+        std::cout << "a -= b: " << a << '\n';
+
+        a += 5;
+        std::cout << "a += 5: " << a << '\n';
+        a -= 5;
+        std::cout << "a -= 5: " << a << '\n';
+
+
+
+        const DynamicArray<int>& constArray = a;
+        std::cout << "Чтение через const-итераторы: ";
+        for (const auto& x : constArray) {
+            std::cout << x << " ";
+        }
+        std::cout << '\n';
+
+        for (auto& x : a) {
+            x += 1;
+        }
+        std::cout << "После изменения через итераторы: " << a << '\n';
 
         try {
-            firstArray.setElement(0, 150);
+            a[3] = 10;
+        } catch (const std::out_of_range& error) {
+            std::cout << "out_of_range: " << error.what() << '\n';
+        }
+
+        try {
+            a[0] = 150;
         } catch (const std::invalid_argument& error) {
             std::cout << "invalid_argument: " << error.what() << '\n';
         }
 
-        DynamicArray<int> copy(firstArray);
-        copy.addElement(77);
-        std::cout << "Копия: " << copy << ", исходный массив: " << firstArray << '\n';
-        try {
-            firstArray.distanceTo(copy);
-        } catch (const std::invalid_argument& error) {
-            std::cout << "invalid_argument: " << error.what() << '\n';
-        }
-
-        DynamicArray<std::string> otherWords(words);
-        try {
-            words.distanceTo(otherWords);
-        } catch (const std::bad_typeid&) {
-            std::cout << "bad_typeid: расстояние можно вычислить только для чисел.\n";
-        }
+        std::cout << "Массив после проверок: " << a << '\n';
     } catch (const std::bad_alloc& error) {
         std::cerr << "Не удалось выделить память: " << error.what() << '\n';
         return 1;

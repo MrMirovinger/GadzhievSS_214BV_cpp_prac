@@ -1,5 +1,5 @@
 template <typename T>
-DynamicArray<T>::DynamicArray(int count) { 
+DynamicArray<T>::DynamicArray(int count) {
     if (count < 0) {
         throw std::invalid_argument("Размер массива не может быть отрицательным.");
     }
@@ -16,7 +16,7 @@ DynamicArray<T>::DynamicArray(const DynamicArray& otherArray) {
         for (int i = 0; i < arraySize; i++) {
             arrayData[i] = otherArray.arrayData[i];
         }
-    } catch (...) { 
+    } catch (...) {
         delete[] arrayData;
         throw;
     }
@@ -104,7 +104,7 @@ void DynamicArray<T>::subtractArrays(const DynamicArray& otherArray) {
 
 template <typename T>
 double DynamicArray<T>::distanceTo(const DynamicArray& otherArray) const {
-    if constexpr (std::is_arithmetic_v<T>) { 
+    if constexpr (std::is_arithmetic_v<T>) {
         if (arraySize != otherArray.arraySize) {
             throw std::invalid_argument("Размеры массивов должны совпадать.");
         }
@@ -119,4 +119,87 @@ double DynamicArray<T>::distanceTo(const DynamicArray& otherArray) const {
     } else {
         throw std::bad_typeid();
     }
+}
+
+
+template <typename T>
+typename DynamicArray<T>::ElementReference DynamicArray<T>::operator[](int index) {
+    if (index < 0 || index >= arraySize) {
+        throw std::out_of_range("Индекс вне массива.");
+    }
+    return ElementReference(*this, index);
+}
+
+template <typename T>
+const T& DynamicArray<T>::operator[](int index) const {
+    if (index < 0 || index >= arraySize) {
+        throw std::out_of_range("Индекс вне массива.");
+    }
+    return arrayData[index];
+}
+
+template <typename T>
+bool DynamicArray<T>::operator==(const DynamicArray& otherArray) const {
+    if (arraySize != otherArray.arraySize) {
+        return false;
+    }
+    for (int i = 0; i < arraySize; i++) {
+        if (arrayData[i] != otherArray.arrayData[i]) {
+            return false;
+        }
+    }
+    return true;
+}
+
+template <typename T>
+bool DynamicArray<T>::operator!=(const DynamicArray& otherArray) const {
+    return !(*this == otherArray);
+}
+
+template <typename T>
+DynamicArray<T>& DynamicArray<T>::operator+=(const DynamicArray& otherArray) {
+    addArrays(otherArray);
+    return *this;
+}
+
+template <typename T>
+DynamicArray<T>& DynamicArray<T>::operator-=(const DynamicArray& otherArray) {
+    subtractArrays(otherArray);
+    return *this;
+}
+
+template <typename T>
+DynamicArray<T>& DynamicArray<T>::operator+=(T value) {
+    for (int i = 0; i < arraySize; i++) {
+        arrayData[i] += value;
+    }
+    return *this;
+}
+
+template <typename T>
+DynamicArray<T>& DynamicArray<T>::operator-=(T value) {
+    for (int i = 0; i < arraySize; i++) {
+        arrayData[i] -= value;
+    }
+    return *this;
+}
+
+template <typename T>
+T* DynamicArray<T>::begin() {
+    return arrayData;
+}
+
+template <typename T>
+T* DynamicArray<T>::end() {
+    return arraySize == 0 ? arrayData : arrayData + arraySize;
+}
+
+template <typename T>
+const T* DynamicArray<T>::begin() const {
+    return arrayData;
+}
+
+template <typename T>
+const T* DynamicArray<T>::end() const {
+    return arraySize == 0 ? arrayData : arrayData + arraySize;
 }
