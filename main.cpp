@@ -1,4 +1,11 @@
 #include "DynamicArray.h"
+#include <utility>
+
+
+void showArray(DynamicArray<int> array) {
+    std::cout << "Внутри функции: " << array << '\n';
+    std::cout << "Адрес данных в функции: " << array.begin() << '\n';
+}
 
 int main() {
     try {
@@ -6,55 +13,48 @@ int main() {
         a[0] = 10;
         a[1] = 20;
         a[2] = 30;
-        std::cout << "Массив a: " << a << '\n';
-        std::cout << "Элемент a[1]: " << a[1] << '\n';
 
-        DynamicArray<int> b(2);
-        b[0] = 1;
-        b[1] = 2;
+        DynamicArray<int> b(1);
+        b = a;
+        b[0] = 50;
+        std::cout << "После копирующего присваивания и изменения b:\n";
+        std::cout << "a: " << a << "\nb: " << b << '\n';
 
-        DynamicArray<int> copy(a);
-        std::cout << std::boolalpha;
-        std::cout << "a == copy: " << (a == copy) << '\n';
-        std::cout << "a != b: " << (a != b) << '\n';
+        DynamicArray<int>& same = a;
+        a = same;
+        std::cout << "Самоприсваивание a: " << a << '\n';
 
-        a += b;
-        std::cout << "a += b: " << a << '\n';
-        a -= b;
-        std::cout << "a -= b: " << a << '\n';
+        DynamicArray<int> c(0);
+        c = b = a;
+        std::cout << "Цепочечное присваивание c = b = a: " << c << '\n';
 
-        a += 5;
-        std::cout << "a += 5: " << a << '\n';
-        a -= 5;
-        std::cout << "a -= 5: " << a << '\n';
+        std::cout << "\nДо move-конструктора, адрес данных a: " << a.begin() << '\n';
+        DynamicArray<int> moved(std::move(a));
+        std::cout << "После move-конструктора, адрес данных moved: " << moved.begin() << '\n';
+        std::cout << "a (пустой): [" << a << "]\n";
+        std::cout << "moved: " << moved << '\n';
 
+        b = std::move(moved);
+        std::cout << "\nПосле move-присваивания b: " << b << '\n';
+        std::cout << "moved (пустой): [" << moved << "]\n";
+        std::cout << "Адрес данных b: " << b.begin() << '\n';
 
+        DynamicArray<int>& sameB = b;
+        b = std::move(sameB);
+        std::cout << "После move-самоприсваивания b: " << b << '\n';
 
-        const DynamicArray<int>& constArray = a;
-        std::cout << "Чтение через const-итераторы: ";
-        for (const auto& x : constArray) {
-            std::cout << x << " ";
-        }
-        std::cout << '\n';
+        std::cout << "\nПередача по значению без move:\n";
+        std::cout << "Исходный адрес: " << b.begin() << '\n';
+        showArray(b);
+        std::cout << "b после вызова: " << b << '\n';
 
-        for (auto& x : a) {
-            x += 1;
-        }
-        std::cout << "После изменения через итераторы: " << a << '\n';
+        std::cout << "\nПередача по значению с move:\n";
+        std::cout << "Исходный адрес: " << b.begin() << '\n';
+        showArray(std::move(b));
+        std::cout << "b после вызова (пустой): [" << b << "]\n";
 
-        try {
-            a[3] = 10;
-        } catch (const std::out_of_range& error) {
-            std::cout << "out_of_range: " << error.what() << '\n';
-        }
-
-        try {
-            a[0] = 150;
-        } catch (const std::invalid_argument& error) {
-            std::cout << "invalid_argument: " << error.what() << '\n';
-        }
-
-        std::cout << "Массив после проверок: " << a << '\n';
+        b.addElement(77);
+        std::cout << "Повторное использование b: " << b << '\n';
     } catch (const std::bad_alloc& error) {
         std::cerr << "Не удалось выделить память: " << error.what() << '\n';
         return 1;
