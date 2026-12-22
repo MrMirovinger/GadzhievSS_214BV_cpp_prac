@@ -203,3 +203,51 @@ template <typename T>
 const T* DynamicArray<T>::end() const {
     return arraySize == 0 ? arrayData : arrayData + arraySize;
 }
+
+
+template <typename T>
+DynamicArray<T>& DynamicArray<T>::operator=(const DynamicArray& otherArray) {
+    if (this == &otherArray) {
+        return *this;
+    }
+
+
+    T* newArray = new T[otherArray.arraySize];
+    try {
+        for (int i = 0; i < otherArray.arraySize; i++) {
+            newArray[i] = otherArray.arrayData[i];
+        }
+    } catch (...) {
+        delete[] newArray;
+        throw;
+    }
+
+    freeMemory();
+    arrayData = newArray;
+    arraySize = otherArray.arraySize;
+    return *this;
+}
+
+template <typename T>
+DynamicArray<T>::DynamicArray(DynamicArray&& otherArray) noexcept {
+    arrayData = otherArray.arrayData;
+    arraySize = otherArray.arraySize;
+
+    otherArray.arrayData = nullptr;
+    otherArray.arraySize = 0;
+}
+
+template <typename T>
+DynamicArray<T>& DynamicArray<T>::operator=(DynamicArray&& otherArray) noexcept {
+    if (this == &otherArray) {
+        return *this;
+    }
+
+    freeMemory();
+    arrayData = otherArray.arrayData;
+    arraySize = otherArray.arraySize;
+
+    otherArray.arrayData = nullptr;
+    otherArray.arraySize = 0;
+    return *this;
+}

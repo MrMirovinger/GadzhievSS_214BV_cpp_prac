@@ -45,7 +45,9 @@ public:
 
     explicit DynamicArray(int count);
     DynamicArray(const DynamicArray& otherArray);
-    DynamicArray& operator=(const DynamicArray&) = delete;
+    DynamicArray& operator=(const DynamicArray& otherArray);
+    DynamicArray(DynamicArray&& otherArray) noexcept;
+    DynamicArray& operator=(DynamicArray&& otherArray) noexcept;
     ~DynamicArray();
 
     void printArray() const;
